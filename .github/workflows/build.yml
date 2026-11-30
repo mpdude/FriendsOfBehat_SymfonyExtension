@@ -22,10 +22,12 @@ jobs:
                     - '8.3'
                     - '8.4'
                     - '8.5'
+                    - '8.6'
                 symfony-version:
                     - '7.4.*'
                     - '8.0.*'
                     - '8.1.*'
+                    - '8.2.*'
                 exclude:
                     - php-version: '8.3'
                       symfony-version: '8.0.*'
@@ -43,22 +45,13 @@ jobs:
                   php-version: ${{ matrix.php-version }}
                   tools: composer:v2, flex
 
-            # This works around SYMFONY_REQUIRE currently not working (https://github.com/symfony/flex/issues/946):
-            - name: Lock Symfony version
-              run: VERSION=${{ matrix.symfony-version }} .github/workflows/lock-symfony-version.sh
-
-            - name: Allow Behat 4 (dev) dependencies for Symfony 8+
-              if: startsWith(matrix.symfony-version, '8.')
-              run: |
-                  composer config minimum-stability dev
-                  composer config prefer-stable true
-
             - name: Install dependencies
               run: |
                   composer config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+                  composer config --no-plugins allow-plugins.symfony/flex true
                   composer install --prefer-dist --no-progress --no-plugins
-              #env:
-              #    SYMFONY_REQUIRE: "${{ matrix.symfony-version }}"
+              env:
+                  SYMFONY_REQUIRE: "${{ matrix.symfony-version }}"
 
             - name: Run tests
               run: |
